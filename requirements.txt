@@ -1,1 +1,6 @@
-feedparser==6.0.11
+feedparser
+python-dotenv
+requests
+pydantic
+openai
+python-telegram-bot==13.15

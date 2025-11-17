@@ -1,23 +1,18 @@
-<p align="center">
-  <img src="https://github.com/yourname/tito_autoposter/assets/logo.png" alt="Tito Autoposter" width="140">
-</p>
 
-<h1 align="center">Tito Autoposter</h1>
+# NewsPoster9000
 
-<p align="center">
-  Automated crypto news digests for Telegram  
-  <br>
-  Clean signal, no noise  
-</p>
+> 🌑 Dark Mode Edition  
+> Automated crypto news digests for Telegram  
+> Clean signal, no noise
 
 ---
 
-## ✨ Overview
+## 🖤 Overview
 
-Tito Autoposter is an automatic crypto news engine that collects fresh headlines from top media outlets, filters and compresses them, asks an LLM to create a polished Russian digest, transforms key phrases into inline links, and publishes everything directly into your Telegram channel.
+NewsPoster9000 is an automated crypto news engine that collects fresh headlines from top crypto media outlets, filters and compresses them, sends the batch to an LLM, and publishes a clean Russian digest directly to your Telegram channel.
 
-It is built for speed, clarity and style.  
-It keeps only what matters and removes the rest.
+It is designed for speed, clarity and style.  
+It keeps only what matters and removes everything else.
 
 ---
 
@@ -27,129 +22,120 @@ It keeps only what matters and removes the rest.
 - SQLite storage with deduplication  
 - Time based news filtering  
 - LLM powered summarization in Russian  
-- Automatic inline link injection with anchors  
+- Automatic anchor generation for inline links  
 - Telegram posting with HTML formatting  
-- Fully automated operation (cron friendly)  
+- Fully automated workflow  
 - Zero sensitive data in repository  
 
 ---
 
-## 🧩 Stack
+## 🧩 Technology Stack
 
 - Python 3.10+  
 - feedparser  
 - sqlite3  
 - python-dotenv  
 - requests  
-- OpenAI API (or any compatible LLM endpoint)  
+- OpenAI API or compatible endpoint  
 - Telegram Bot API  
 
 ---
 
 ## 📁 Project Structure
 
+```
 project/
 ├── data/
-│ └── rss_items.sqlite3 # auto generated, ignored by git
+│   └── rss_items.sqlite3
 ├── rss_fetcher/
-│ ├── config.py # base config
-│ ├── feeds.py # RSS feed list
-│ ├── fetch_rss.py # RSS ingestion
-│ ├── filtering.py # selection and thresholds
-│ ├── db.py # SQLite helpers
-│ ├── gpt_batch.py # payload builder
-│ ├── llm_client.py # LLM communication
-│ ├── telegram_client.py # Telegram posting
-│ └── run_digest.py # full digest pipeline
+│   ├── config.py
+│   ├── feeds.py
+│   ├── fetch_rss.py
+│   ├── filtering.py
+│   ├── db.py
+│   ├── gpt_batch.py
+│   ├── llm_client.py
+│   ├── telegram_client.py
+│   └── run_digest.py
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
-
-yaml
-Copy code
+```
 
 ---
 
 ## 🔧 Installation
 
-Clone the repository:
+```bash
+git clone https://github.com/TechnoKotan/NewsPoster9000
+cd NewsPoster9000
+pip install -r requirements.txt
+```
+
+---
+
+## 🔑 Environment Setup
 
 ```bash
-git clone https://github.com/yourname/tito_autoposter
-cd tito_autoposter
-Install dependencies:
-
-bash
-Copy code
-pip install -r requirements.txt
-🔑 Environment Setup
-Copy config template:
-
-bash
-Copy code
 cp .env.example .env
-Fill it with your tokens:
+```
 
-env
-Copy code
-OPENAI_API_KEY=your_api_key
-TELEGRAM_BOT_TOKEN=your_bot_token
+Edit `.env`:
+
+```
+OPENAI_API_KEY=your_openai_api_key_here
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
 TELEGRAM_CHAT_ID=-100xxxxxxxxxx
-Your .env is ignored by git.
+```
 
-⚙️ How It Works
-1. RSS Fetching
-The script reads multiple crypto RSS feeds and stores fresh entries in SQLite.
+---
 
-2. Filtering
-Only recent, relevant headlines are selected for the next stage.
+## ⚙️ How It Works
 
-3. LLM Digest Generation
-The LLM receives a structured JSON payload:
+1. RSS feeds are fetched and stored in SQLite  
+2. Recent articles are selected  
+3. LLM generates a structured digest in Russian  
+4. Inline anchors are injected as HTML links  
+5. Digest is posted to a Telegram channel  
 
-produces a clean digest in Russian
+---
 
-highlights 3 to 4 key events
+## ▶️ Manual Run
 
-generates anchor phrases for inline links
-
-4. Inline Links
-Anchors inside the text become clickable HTML links.
-The final message stays clean and readable.
-
-5. Telegram Posting
-The digest is sent to your Telegram channel using HTML formatting.
-
-▶️ Manual Run
-bash
-Copy code
+```bash
 python3 -m rss_fetcher.run_digest
-⏱ Automation
-Add to cron:
+```
 
-cron
-Copy code
-0 */8 * * * cd /path/to/tito_autoposter && venv/bin/python -m rss_fetcher.run_digest
-Runs three digests per day with zero maintenance.
+---
 
-📈 Roadmap
-Weekly analytics posts
+## ⏱ Automation
 
-Breaking news triggers
+```cron
+0 */8 * * * cd /path/to/NewsPoster9000 && venv/bin/python -m rss_fetcher.run_digest
+```
 
-Visual charts (BTC dominance, ETF flows, liquidations)
+---
 
-Professional multi language mode
+## 📈 Roadmap
 
-Automatic sentiment analysis
+- Weekly analytics  
+- Breaking news mode  
+- Market charts  
+- Sentiment analysis  
+- Multi language support  
+- Long form explainers  
 
-AI powered long form explainers
+---
 
-🤝 Contributing
-Pull requests are welcome.
-For major changes, please open an issue first to discuss what you want to modify.
+## 🤝 Contributing
 
-📄 License
-MIT License
+Pull requests are welcome.  
+For major changes open an issue first.
 
-<p align="center"> <sub>Built with precision, clarity and no noise.</sub> </p> ```
+---
+
+## 📄 License
+
+MIT License  
+
+> 🖤 Built for clarity in a noisy world.
