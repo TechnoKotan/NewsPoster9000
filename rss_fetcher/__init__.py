@@ -5,4 +5,9 @@ __all__ = [
     "config",
     "feeds",
     "db",
+    "fetch_rss",
+    "gpt_batch",
+    "llm_client",
+    "telegram_client",
+    "run_digest",
 ]
