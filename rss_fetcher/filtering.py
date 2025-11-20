@@ -14,6 +14,9 @@ STOP_TITLE_KEYWORDS = [
     "what does he know",
     "face-melting",
     "face melting",
+    "perfect time to buy",
+    "about to explode",
+    "next 100x",
 ]
 
 PRESS_RELEASE_MARKERS = [
@@ -21,49 +24,49 @@ PRESS_RELEASE_MARKERS = [
     "press release",
 ]
 
-GOOD_KEYWORDS = [
-    # core majors
-    "bitcoin",
-    "btc",
-    "ethereum",
-    "eth",
-    "monero",
-    "xmr",
+# GOOD_KEYWORDS = [
+#     # core majors
+#     "bitcoin",
+#     "btc",
+#     "ethereum",
+#     "eth",
+#     "monero",
+#     "xmr",
 
-    # markets, etf, macro
-    "etf",
-    "spot etf",
-    "stablecoin",
-    "stablecoins",
-    "inflation",
-    "interest rate",
+#     # markets, etf, macro
+#     "etf",
+#     "spot etf",
+#     "stablecoin",
+#     "stablecoins",
+#     "inflation",
+#     "interest rate",
 
-    # regulators and enforcement
-    "sec",
-    "cftc",
-    "ecb",
-    "fed",
-    "doj",
-    "regulator",
-    "regulation",
-    "lawsuit",
-    "fine",
-    "ban",
+#     # regulators and enforcement
+#     "sec",
+#     "cftc",
+#     "ecb",
+#     "fed",
+#     "doj",
+#     "regulator",
+#     "regulation",
+#     "lawsuit",
+#     "fine",
+#     "ban",
 
-    # infra, big players
-    "binance",
-    "coinbase",
-    "blackrock",
-    "fidelity",
+#     # infra, big players
+#     "binance",
+#     "coinbase",
+#     "blackrock",
+#     "fidelity",
 
-    # risk and security
-    "hack",
-    "exploit",
-    "rug pull",
-    "money laundering",
-    "aml",
-    "sanction",
-]
+#     # risk and security
+#     "hack",
+#     "exploit",
+#     "rug pull",
+#     "money laundering",
+#     "aml",
+#     "sanction",
+# ]
 
 
 def normalize_text(value: str | None) -> str:
@@ -89,31 +92,56 @@ def has_good_keyword(title: str, summary: str) -> bool:
 def filter_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
     Apply a coarse filter to items:
-    - remove obvious clickbait
-    - remove press releases
-    - keep only items that mention important crypto topics
+    • remove obvious clickbait
+    • remove press releases
+    • keep only items that mention important crypto topics
+    • remove simple duplicates by normalized title or summary
     """
+    print("")
+    print("filter_items, incoming items:", len(items))
+
     kept: List[Dict[str, Any]] = []
+    seen_titles: set[str] = set()
 
     for item in items:
-        title = normalize_text(item.get("title"))
-        summary = normalize_text(item.get("summary"))
+        raw_title = item.get("title") or ""
+        raw_summary = item.get("summary") or ""
+
+        title = normalize_text(raw_title)
+        summary = normalize_text(raw_summary)
 
         if not title and not summary:
+            print("filter_items, skip empty title and summary")
             continue
 
         if is_press_release(title, summary):
+            print(f"filter_items, skip press release: {raw_title[:100]}")
             continue
 
         if is_clickbait(title):
+            print(f"filter_items, skip clickbait: {raw_title[:100]}")
             continue
 
-        if not has_good_keyword(title, summary):
-            continue
+        # if not has_good_keyword(title, summary):
+        #     print(f"filter_items, skip without good keywords: {raw_title[:100]}")
+        #     continue
+
+        # Дубликаты по заголовку, независимо от источника
+        dedupe_key = title or summary
+        if dedupe_key:
+            if dedupe_key in seen_titles:
+                print(f"filter_items, skip duplicate title: {raw_title[:120]}")
+                continue
+            seen_titles.add(dedupe_key)
 
         kept.append(item)
 
+    print(
+        f"filter_items, result: kept {len(kept)}, "
+        f"removed {len(items) - len(kept)}"
+    )
     return kept
+
 
 
 def format_item(item: Dict[str, Any]) -> str:

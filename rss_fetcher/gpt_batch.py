@@ -7,37 +7,39 @@ import re
 from html import unescape
 from typing import Any, Dict, List
 
-from .db import init_db, get_recent_items
+from .db import init_db, get_recent_items, get_recent_digests
 from .filtering import filter_items
 
 
 def clean_html(text: str | None) -> str:
     """
     Remove basic HTML tags and decode entities.
-    We keep it simple on purpose: we only need rough text for LLM.
+    This is intentionally simple, because RSS summaries are usually not very complex.
     """
     if not text:
         return ""
 
-    # Decode HTML entities like &#8211; and &amp;
-    text = unescape(text)
-
-    # Remove simple tags
-    text = re.sub(r"<[^>]+>", " ", text)
-
-    # Collapse whitespace
-    text = re.sub(r"\s+", " ", text)
-
-    return text.strip()
+    # Remove common tags like <p>, <div>, etc
+    cleaned = re.sub(r"<[^>]+>", " ", text)
+    # Decode HTML entities
+    cleaned = unescape(cleaned)
+    # Normalize whitespace
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
 
 
-def truncate(text: str, max_len: int) -> str:
+def truncate(text: str, max_len: int = 400) -> str:
     """
-    Cut text to max_len characters with ... at the end if needed.
+    Truncate text to max_len characters, trying not to cut words in half.
     """
     if len(text) <= max_len:
         return text
-    return text[: max_len - 3].rstrip() + "..."
+
+    truncated = text[: max_len + 1]
+    last_space = truncated.rfind(" ")
+    if last_space == -1:
+        return truncated[:max_len].rstrip() + "..."
+    return truncated[:last_space].rstrip() + "..."
 
 
 def build_llm_items(
@@ -94,9 +96,24 @@ def build_llm_payload(
 ) -> Dict[str, Any]:
     """
     Build a JSON serializable payload with meta and items.
-    This is what you will pass to the LLM inside the user message.
+    Это объект который мы передаем в LLM внутри user сообщения.
+    Добавляем previous_digests, чтобы модель видела последние выпуски.
     """
+    print("")
+    print("Building LLM payload...")
+    print(f"Hours window: {hours}")
+    print(f"Raw limit: {limit_raw}")
+    print(f"Kept limit: {limit_kept}")
+
     items = build_llm_items(hours=hours, limit_raw=limit_raw, limit_kept=limit_kept)
+    print(f"LLM items prepared: {len(items)}")
+
+    # Берем последние дайджесты за двое суток, максимум десять штук
+    try:
+        previous_digests = get_recent_digests(hours=48, limit=20)
+    except Exception as exc:
+        print("get_recent_digests failed, will continue without previous digests:", exc)
+        previous_digests = []
 
     payload: Dict[str, Any] = {
         "meta": {
@@ -108,7 +125,16 @@ def build_llm_payload(
         "items": items,
     }
 
+    if previous_digests:
+        print(f"Previous digests attached: {len(previous_digests)}")
+        payload["previous_digests"] = previous_digests
+    else:
+        print("No previous digests attached, table may be empty for now")
+
+    print("LLM payload meta:", payload["meta"])
     return payload
+
+
 
 
 def main() -> None:

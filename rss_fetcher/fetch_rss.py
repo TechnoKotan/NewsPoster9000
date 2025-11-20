@@ -21,6 +21,7 @@ def download_feed(url: str) -> bytes:
     }
     resp = requests.get(url, headers=headers, timeout=HTTP_TIMEOUT)
     resp.raise_for_status()
+    
     return resp.content
 
 
@@ -67,8 +68,15 @@ def fetch_feed(source: str, url: str) -> int:
     Fetch single feed and store new items in DB.
     Returns number of new items added.
     """
+    print("")
+    print("===== fetch_feed start =====")
+    print(f"Source: {source}")
+    print(f"URL: {url}")
+
     try:
+        print("Downloading feed content")
         content = download_feed(url)
+        print(f"Downloaded {len(content)} bytes for {source}")
     except requests.exceptions.SSLError as exc:
         print(
             f"[error] SSL error while fetching {source}: {exc}",
@@ -82,28 +90,41 @@ def fetch_feed(source: str, url: str) -> int:
         )
         return 0
 
+    print("Parsing feed with feedparser")
     parsed = feedparser.parse(content)
 
     if parsed.bozo and DEBUG:
         print(f"[warn] Feed {source} has parse errors: {parsed.bozo_exception}", file=sys.stderr)
 
+    print(f"Parsed entries count for {source}: {len(parsed.entries)}")
     added = 0
 
     with db_session() as conn:
         for entry in parsed.entries:
+            title_preview = (entry.get("title") or "").strip()
+            print(f"Processing entry: {title_preview[:120]}")
+
             normalized = normalize_entry(entry, source)
             if not normalized:
+                print("Normalized entry is empty, skipping")
                 continue
 
             guid = normalized["guid"]
+            link_dbg = normalized.get("link")
+            print(f"Normalized guid: {guid}")
+            print(f"Normalized link: {link_dbg}")
 
             if item_exists(conn, source, guid):
+                print("Item already exists by source plus guid, skipping")
                 continue
 
             insert_item(conn, normalized)
             added += 1
+            print(f"Inserted new item, total added for {source}: {added}")
 
+    print(f"===== fetch_feed done for {source}, added {added} items =====")
     return added
+
 
 
 def fetch_all_feeds() -> None:
